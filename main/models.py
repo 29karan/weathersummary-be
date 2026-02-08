@@ -18,8 +18,11 @@ class AbstractWeatherData(Base):
     region = models.ForeignKey(Region, on_delete=models.CASCADE)
     min_temp = models.DecimalField(decimal_places=3, max_digits=10, blank=True, null=True)
     max_temp = models.DecimalField(decimal_places=3, max_digits=10, blank=True, null=True)
+    mean_temp = models.DecimalField(decimal_places=3, max_digits=10, blank=True, null=True)
+    frost_days = models.DecimalField(decimal_places=1, max_digits=10, blank=True, null=True)
     sunshine = models.DurationField(blank=True, null=True)
     rainfall = models.DecimalField(decimal_places=3, max_digits=10, blank=True, null=True)
+    raindays = models.DecimalField(decimal_places=1, max_digits=10, blank=True, null=True)
     
     class Meta:
         abstract = True
@@ -47,3 +50,11 @@ class SeasonalWeatherData(AbstractWeatherData):
     class Meta:
         unique_together = ('year', 'season', 'region')
     
+class AnnualWeatherData(AbstractWeatherData):
+    year = models.IntegerField(db_index=True)
+
+    def __str__(self):
+        return f"{self.year} - {self.region.name}"
+    
+    class Meta:
+        unique_together = ('year', 'region')

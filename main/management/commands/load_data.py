@@ -3,7 +3,7 @@ from pandas import read_fwf
 import pandas as pd
 import requests
 from io import StringIO
-from main.models import Region, MonthlyWeatherData, SeasonalWeatherData
+from main.models import Region, MonthlyWeatherData, SeasonalWeatherData, AnnualWeatherData
 
 def clean(value):
     """Convert NaN/NaT → None"""
@@ -32,7 +32,7 @@ class Command(BaseCommand):
         regions = [
             "UK", "England", "Wales", "Scotland", "Northern_Ireland", "England_and_Wales", "England_N", "England_S", "Scotland_N", "Scotland_E", "Scotland_W", "England_E_and_NE", "England_NW_and_N_Wales", "Midlands", "East_Anglia", "England_SW_and_S_Wales", "England_SE_and_Central_S"
         ]
-        params = ["Tmax", "Tmin", "Sunshine", "Rainfall"]
+        params = ["Tmax", "Tmin", "Sunshine", "Rainfall", "Tmean", "Raindays1mm", "AirFrost"]
         
         
         for i in regions:
@@ -64,6 +64,12 @@ class Command(BaseCommand):
                                 )
                             case "Rainfall":
                                 defaults["rainfall"] = value
+                            case "Tmean":
+                                defaults["mean_temp"] = value
+                            case "Raindays1mm":
+                                defaults["raindays"] = value
+                            case "AirFrost":
+                                defaults["frost_days"] = value
 
                         # ---------- MONTHLY ----------
                         if idx <= 12:
@@ -82,6 +88,12 @@ class Command(BaseCommand):
                                 region=region,
                                 year=year,
                                 season=season_num,
+                                defaults=defaults,
+                            )
+                        elif idx == 17:
+                            AnnualWeatherData.objects.update_or_create(
+                                region=region,
+                                year=year,
                                 defaults=defaults,
                             )
         self.stdout.write(self.style.SUCCESS('Data loaded successfully.'))
